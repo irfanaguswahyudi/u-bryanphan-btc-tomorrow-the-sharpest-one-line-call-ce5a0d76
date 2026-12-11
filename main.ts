@@ -7,7 +7,7 @@
 // file I/O. Output dir is process.env.MAKEFUN_OUTPUT_DIR ?? "/output".
 // stdout is never read or graded; nothing is resolved from process.cwd().
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SENTENCE =
@@ -38,3 +38,8 @@ if (!/\$632M in spot BTC ETF inflows on 7-8 Dec/.test(SENTENCE)) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), SENTENCE, "utf8");
+// The gate grades entry.txt on disk, not the constant in memory, so
+// verify the write landed byte-for-byte before exiting.
+if (readFileSync(join(outDir, "entry.txt"), "utf8") !== SENTENCE) {
+  fail("entry.txt on disk does not match the sentence");
+}
